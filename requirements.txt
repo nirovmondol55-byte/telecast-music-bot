@@ -1,0 +1,11 @@
+kurigram
+tgcrypto
+py-tgcalls
+ntgcalls
+yt-dlp
+Pillow
+fonttools
+aiohttp
+aiofiles
+python-dotenv
+numpy

@@ -1,0 +1,15 @@
+services:
+  telecast:
+    build: .
+    image: telecast:latest
+    container_name: telecast
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./cookies:/app/cookies:ro
+      - ./logs:/app/logs
+      - telecast-data:/app/data
+    stop_grace_period: 20s
+
+volumes:
+  telecast-data:

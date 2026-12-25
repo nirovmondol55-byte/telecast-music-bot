@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: telecast-music-bot
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: API_ID
+        sync: false
+      - key: API_HASH
+        sync: false
+      - key: BOT_TOKEN
+        sync: false
+      - key: SESSION_STRING
+        sync: false
+      - key: DB_PATH
+        value: /app/data/vcbot.db
+      - key: LOG_LEVEL
+        value: INFO

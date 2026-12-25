@@ -1,0 +1,21 @@
+# Secrets / credentials
+.env
+*.session
+*.session-journal
+cookies/yt.txt
+
+# Python
+__pycache__/
+*.pyc
+
+# Runtime data
+downloads/
+cache/
+logs/
+data/
+*.log
+unknown_errors.txt
+.restart_info.json
+
+# Local dev
+CLAUDE.md
