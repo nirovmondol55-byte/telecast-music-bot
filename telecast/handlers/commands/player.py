@@ -127,8 +127,8 @@ async def play_command(client: Client, message: Message, player, tgcalls):
     try:
         status_msg = await message.reply_text("![🔎](tg://emoji?id=5258396243666681152) **Searching your song… hold on!**")
 
-        if source_type == 'url' and not validators.is_youtube_url(source_value):
-            await status_msg.edit_text("❌ **Please search by song name. Only JioSaavn song search is supported.**")
+        if source_type == 'url' and not validators.is_jiosaavn_url(source_value):
+            await status_msg.edit_text("❌ **Please search by song name or send a JioSaavn song link.**")
             return
 
         if source_type == 'youtube' and downloader.is_playlist_url(source_value):
@@ -192,6 +192,17 @@ async def play_command(client: Client, message: Message, player, tgcalls):
 
         if source_type == 'search':
             metadata = await downloader.search_one(source_value)
+        elif source_type == 'url':
+            metadata = await downloader.get_jiosaavn_by_link(source_value)
+        elif source_type == 'youtube':
+            metadata = None
+            # In audio mode prefer the JioSaavn API (same song, downloaded from
+            # the API's CDN) so playback does not depend on YouTube downloads.
+            settings = await db.get_chat_settings(message.chat.id)
+            if settings.get('mode', 'audio') != 'video':
+                metadata = await downloader.search_jiosaavn_for_youtube(source_value)
+            if not metadata:
+                metadata = await downloader.get_metadata(source_value)
         else:
             metadata = await downloader.get_metadata(source_value)
 

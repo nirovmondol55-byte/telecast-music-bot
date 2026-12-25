@@ -32,7 +32,8 @@ Stream YouTube tracks (or your own audio/video files) straight into a group voic
 
 ## Features
 
-- **Music & video streaming** — play YouTube audio *or* video into a voice chat.
+- **JioSaavn playback** — `/play <song name>` searches and downloads audio through the [JioSaavn API](https://jiosavanapiryden.vercel.app/api) (320 kbps MP3/AAC from `aac.saavncdn.com`). JioSaavn song links and YouTube links (audio mode) are also resolved to the same API, and autoplay uses its `/suggestions` endpoint.
+- **Music & video streaming** — play JioSaavn audio or YouTube video into a voice chat.
 - **Inline player** — pause / resume / skip / stop / seek / rewind / replay / volume, all from buttons.
 - **Audio effects** — Bass Boost, Nightcore, Slowed, Lofi, 8D.
 - **Playback speed** — from `0.5x` to `2.0x`.
@@ -202,6 +203,8 @@ All configuration lives in `.env` (see [`.env.example`](.env.example)).
 | `CACHE_CHAT_ID` | — | `0` | Channel used to cache uploaded audio by `file_id` |
 | `PREFETCH_ENABLED` | — | `true` | Pre-download the next track while the current one plays |
 | `YOUTUBE_PROXY` | — | — | Proxy for yt-dlp, search and live streams (`http://user:pass@host:port`) |
+| `JIOSAAVN_API_BASE` | — | `https://jiosavanapiryden.vercel.app/api` | JioSaavn API base URL used for search, links, suggestions and downloads |
+| `JIOSAAVN_API_FALLBACK` | — | `https://saavn.dev/api` | Fallback JioSaavn API base URL if the primary one fails |
 | `SESSION_DIR` | — | `.` | Folder for the bot's `.session` file (`/app/data` in Docker) |
 
 > **Note:** `BOT_OWNER_ID` (used for `/restart`, `/broadcast`, and `/logs`) is **hardcoded** in `telecast/core/config.py`. Change it to your own Telegram user ID before deploying.
@@ -406,7 +409,7 @@ This project is licensed under the **[MIT License](LICENSE)**. You are free to u
 
 © [@itsSmartDev](https://github.com/itsSmartDev) — copyright holder.
 
-Built with [Pyrogram](https://github.com/pyrogram/pyrogram) (via the *kurigram* fork), [py-tgcalls](https://github.com/pytgcalls/pytgcalls), [ntgcalls](https://github.com/pytgcalls/ntgcalls), [yt-dlp](https://github.com/yt-dlp/yt-dlp), [SQLite](https://www.sqlite.org/), [Pillow](https://python-pillow.org/) and [numpy](https://numpy.org/).
+Built with [Pyrogram](https://github.com/pyrogram/pyrogram) (via the *kurigram* fork), [py-tgcalls](https://github.com/pytgcalls/pytgcalls), [ntgcalls](https://github.com/pytgcalls/ntgcalls), [yt-dlp](https://github.com/yt-dlp/yt-dlp), [SQLite](https://www.sqlite.org/), the unofficial [JioSaavn API](https://github.com/sumitkolhe/jiosaavn-api), [Pillow](https://python-pillow.org/) and [numpy](https://numpy.org/).
 
 ---
 

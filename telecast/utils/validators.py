@@ -18,6 +18,10 @@ class Validators:
         return url
 
     @staticmethod
+    def is_jiosaavn_url(url: str) -> bool:
+        return bool(re.match(r'https?://(www\.)?jiosaavn\.com/', (url or '').strip(), re.IGNORECASE))
+
+    @staticmethod
     def is_url(text: str) -> bool:
         url_regex = r'https?://(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&/=]*)'
         return bool(re.match(url_regex, text))

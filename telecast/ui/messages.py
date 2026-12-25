@@ -304,7 +304,7 @@ class Messages:
         ("/rank or /ranking", "View group rankings"),
     ]
     HELP_MUSIC = [
-        ("/play <query>", "Play a song from YouTube"),
+        ("/play <query>", "Play a song from JioSaavn (name or link)"),
         ("/pause", "Pause current playback"),
         ("/resume", "Resume playback"),
         ("/skip", "Skip to next track"),

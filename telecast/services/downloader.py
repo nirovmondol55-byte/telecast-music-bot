@@ -127,7 +127,13 @@ class MediaDownloader:
         return None
 
 
-    API_BASE = "https://jiosavanapiryden.vercel.app/api"
+    @staticmethod
+    def _api_bases():
+        bases = []
+        for base in (Config.JIOSAAVN_API_BASE, Config.JIOSAAVN_API_FALLBACK):
+            if base and base not in bases:
+                bases.append(base.rstrip("/"))
+        return bases
 
     @staticmethod
     def _pick_quality(items):
@@ -173,24 +179,146 @@ class MediaDownloader:
             "is_live": False,
         }
 
+    async def _jiosaavn_get(self, path: str, params: Optional[Dict] = None):
+        """GET a JioSaavn API path, trying the primary base then the fallback."""
+        timeout = aiohttp.ClientTimeout(total=25)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            for base in self._api_bases():
+                url = f"{base}{path}"
+                try:
+                    async with session.get(url, params=params) as response:
+                        response.raise_for_status()
+                        payload = await response.json(content_type=None)
+                except Exception as e:
+                    logger.warning(f"JioSaavn API request failed ({url}): {e}")
+                    continue
+                if isinstance(payload, dict) and payload.get("success") and "data" in payload:
+                    return payload.get("data")
+                message = payload.get("message") if isinstance(payload, dict) else payload
+                logger.warning(f"JioSaavn API returned an unsuccessful response ({url}): {message}")
+        return None
+
     async def _jiosaavn_search(self, query: str, limit: int = 10) -> list:
         if not query:
             return []
-        url = f"{self.API_BASE}/search/songs"
-        timeout = aiohttp.ClientTimeout(total=20)
+        data = await self._jiosaavn_get(
+            "/search/songs", {"query": query, "page": 0, "limit": limit}
+        )
+        results = (data.get("results") or []) if isinstance(data, dict) else []
+        tracks = [track for item in results if (track := self._jiosaavn_track(item))]
+        if not tracks:
+            logger.error(f"JioSaavn search returned no results for {query!r}")
+        return tracks
+
+    @staticmethod
+    def _jiosaavn_query_from_url(url: str) -> str:
+        from urllib.parse import unquote, urlparse
+
+        path = unquote(urlparse(url).path or "")
+        skip = {
+            "s", "song", "songs", "album", "albums", "playlist", "playlists",
+            "artist", "artists", "hindi", "english", "punjabi", "tamil", "telugu",
+            "bengali", "marathi", "gujarati", "kannada", "malayalam", "bhojpuri",
+            "urdu", "haryanvi", "odia", "assamese", "rajasthani",
+        }
+        words = []
+        for part in [p for p in path.split("/") if p]:
+            low = part.lower()
+            if low in skip:
+                continue
+            # JioSaavn permalink tokens are short mixed-case strings without dashes.
+            if "-" not in part and 6 <= len(part) <= 16 and any(c.isupper() for c in part):
+                continue
+            words.append(low.replace("-", " "))
+        return " ".join(words).strip()
+
+    async def get_jiosaavn_by_link(self, url: str) -> Optional[Dict]:
+        """Resolve a jiosaavn.com link to a playable JioSaavn track."""
+        if not url:
+            return None
+        data = await self._jiosaavn_get("/songs", {"link": url})
+        if isinstance(data, list):
+            items = data
+        elif isinstance(data, dict):
+            items = data.get("results") or []
+        else:
+            items = []
+        for item in items:
+            track = self._jiosaavn_track(item)
+            if track:
+                return track
+        # Newer /s/song/<language>/<album>/<slug>/<token> links are not always
+        # understood by the API's ?link= parameter; search the slug instead.
+        query = self._jiosaavn_query_from_url(url)
+        if query:
+            logger.info(f"JioSaavn link lookup failed, searching by slug: {query!r}")
+            results = await self._jiosaavn_search(query, limit=1)
+            if results:
+                return results[0]
+        return None
+
+    async def get_jiosaavn_suggestions(self, song_id: str, limit: int = 5) -> List[Dict]:
+        if not song_id:
+            return []
+        data = await self._jiosaavn_get(f"/songs/{song_id}/suggestions", {"limit": limit})
+        if isinstance(data, list):
+            items = data
+        elif isinstance(data, dict):
+            items = data.get("results") or []
+        else:
+            items = []
+        tracks = []
+        for item in items:
+            track = self._jiosaavn_track(item)
+            if (
+                track
+                and str(track.get("id")) != str(song_id)
+                and not self._too_long(track.get("duration", 0))
+            ):
+                tracks.append(track)
+            if len(tracks) >= limit:
+                break
+        return tracks
+
+    async def _youtube_oembed_title(self, url: str) -> Optional[str]:
+        timeout = aiohttp.ClientTimeout(total=15)
         try:
             async with aiohttp.ClientSession(timeout=timeout) as session:
-                async with session.get(url, params={"query": query, "page": 0, "limit": limit}) as response:
+                async with session.get(
+                    "https://www.youtube.com/oembed",
+                    params={"url": url, "format": "json"},
+                ) as response:
                     response.raise_for_status()
                     payload = await response.json(content_type=None)
-            if not payload.get("success"):
-                logger.error("JioSaavn API returned an unsuccessful response")
-                return []
-            results = (payload.get("data") or {}).get("results") or []
-            return [track for item in results if (track := self._jiosaavn_track(item))]
+            title = (payload or {}).get("title")
+            return str(title).strip() if title else None
         except Exception as e:
-            logger.error(f"JioSaavn search failed for {query!r}: {e}")
-            return []
+            logger.warning(f"YouTube oEmbed failed for {url}: {e}")
+            return None
+
+    async def search_jiosaavn_for_youtube(self, url: str) -> Optional[Dict]:
+        """Find the same song on JioSaavn using a YouTube link's oEmbed title."""
+        title = await self._youtube_oembed_title(url)
+        if not title:
+            return None
+        cleaned = re.sub(r"[\(\[\{].*?[\)\]\}]", " ", title)
+        cleaned = re.sub(
+            r"(?i)\b(official|video|audio|lyric|lyrics|full|song|hd|4k)\b", " ", cleaned
+        )
+        cleaned = re.sub(r"\s+", " ", cleaned).strip(" -|,_")
+        queries = []
+        for candidate in (cleaned, title):
+            candidate = candidate.strip()
+            if candidate and candidate.lower() not in [q.lower() for q in queries]:
+                queries.append(candidate)
+        for query in queries:
+            results = await self._jiosaavn_search(query, limit=1)
+            if results:
+                logger.info(
+                    f"YouTube link resolved to JioSaavn: {results[0].get('title')!r}"
+                )
+                return results[0]
+        return None
 
     async def get_metadata(self, url: str) -> Optional[Dict]:
         cached = _metadata_cache.get(url)
@@ -506,7 +634,9 @@ class MediaDownloader:
 
     async def get_related_tracks(self, track: Optional[Dict], limit: int = 5) -> List[Dict]:
         if track and track.get('type') == 'jiosaavn':
-            return []
+            return await self.get_jiosaavn_suggestions(
+                self.track_video_id(track), limit=limit
+            )
         video_id = self.track_video_id(track)
         if not video_id:
             return []

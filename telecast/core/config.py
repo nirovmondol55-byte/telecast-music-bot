@@ -22,6 +22,8 @@ class Config:
     MAX_TRACK_DURATION = int(os.getenv("MAX_TRACK_DURATION", "7200"))
 
     YOUTUBE_PROXY = os.getenv("YOUTUBE_PROXY", "").strip() or None
+    JIOSAAVN_API_BASE = os.getenv("JIOSAAVN_API_BASE", "https://jiosavanapiryden.vercel.app/api").rstrip("/")
+    JIOSAAVN_API_FALLBACK = os.getenv("JIOSAAVN_API_FALLBACK", "https://saavn.dev/api").rstrip("/")
 
     CACHE_DIR = "cache"
     DOWNLOADS_DIR = "downloads"
