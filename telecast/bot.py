@@ -18,6 +18,7 @@ from telecast.ui.vc_messages import VCMessenger
 from telecast.handlers.commands import register_commands
 from telecast.handlers.callbacks import register_callbacks
 from telecast.handlers.broadcast import register_broadcast_handlers
+from telecast.handlers.admin_panel import register_admin_panel_handlers, load_runtime_settings
 from telecast.handlers.events import register_event_handlers
 from telecast.handlers.inline import register_inline_handlers
 from telecast.utils.monitor import monitor_logger
@@ -44,6 +45,7 @@ class VCMusicBot:
         self._cleanup_files()
 
         await db.connect()
+        await load_runtime_settings()
 
         self.bot = Client(
             "telecast",
@@ -84,6 +86,7 @@ class VCMusicBot:
 
         register_commands(self.bot, self.player_controller)
         register_callbacks(self.bot, self.player_controller, self.user_client)
+        register_admin_panel_handlers(self.bot)
         register_broadcast_handlers(self.bot)
         register_event_handlers(self.bot)
         register_inline_handlers(self.bot)

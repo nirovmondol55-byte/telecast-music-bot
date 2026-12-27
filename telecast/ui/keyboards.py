@@ -3,7 +3,14 @@
 from pyrogram.types import InlineKeyboardMarkup, InlineKeyboardButton, DisabledButton
 from pyrogram.enums import ButtonStyle
 
+from telecast.core.config import Config
+
 class Keyboards:
+    support_url = Config.DEFAULT_SUPPORT_URL
+
+    @classmethod
+    def set_support_url(cls, url: str = None):
+        cls.support_url = (url or "").strip() or Config.DEFAULT_SUPPORT_URL
     @staticmethod
     def _format_time(seconds: int) -> str:
         if seconds < 0:
@@ -417,10 +424,111 @@ class Keyboards:
             ],
             [
                 InlineKeyboardButton("Help", callback_data="help_menu", style=ButtonStyle.SUCCESS),
-                InlineKeyboardButton("Support", url="https://t.me/proapk_free/260", style=ButtonStyle.DANGER),
+                InlineKeyboardButton("Support", url=Keyboards.support_url, style=ButtonStyle.DANGER),
             ],
         ]
         return InlineKeyboardMarkup(buttons)
+
+    @staticmethod
+    def admin_panel_menu(is_owner: bool = False):
+        buttons = [
+            [
+                InlineKeyboardButton("📝 লগ গ্রুপ সেট", callback_data="apanel_log", style=ButtonStyle.PRIMARY),
+                InlineKeyboardButton("👥 অ্যাডমিন ম্যানেজ", callback_data="apanel_admins", style=ButtonStyle.PRIMARY),
+            ],
+            [
+                InlineKeyboardButton("📢 ব্রডকাস্ট", callback_data="apanel_broadcast", style=ButtonStyle.SUCCESS),
+                InlineKeyboardButton("🔗 সাপোর্ট লিংক", callback_data="apanel_support", style=ButtonStyle.PRIMARY),
+            ],
+            [
+                InlineKeyboardButton("📊 বট স্ট্যাটাস", callback_data="apanel_status", style=ButtonStyle.PRIMARY),
+                InlineKeyboardButton("📄 লগ দেখুন", callback_data="apanel_logs", style=ButtonStyle.PRIMARY),
+            ],
+        ]
+        if is_owner:
+            buttons.append([
+                InlineKeyboardButton("♻️ রিস্টার্ট", callback_data="apanel_restart", style=ButtonStyle.DANGER),
+            ])
+        buttons.append([
+            InlineKeyboardButton("✖️ বন্ধ করুন", callback_data="apanel_close", style=ButtonStyle.DANGER),
+        ])
+        return InlineKeyboardMarkup(buttons)
+
+    @staticmethod
+    def admin_log_menu(has_log_chat: bool = False):
+        buttons = [
+            [InlineKeyboardButton("✅ এই চ্যাটকেই লগ গ্রুপ বানাও", callback_data="apanel_log_here", style=ButtonStyle.SUCCESS)],
+        ]
+        if has_log_chat:
+            buttons.append([
+                InlineKeyboardButton("🗑️ লগ গ্রুপ রিমুভ করো", callback_data="apanel_log_clear", style=ButtonStyle.DANGER),
+            ])
+        buttons.append([
+            InlineKeyboardButton("❌ বাতিল", callback_data="apanel_cancel", style=ButtonStyle.DANGER),
+            InlineKeyboardButton("⬅️ প্যানেল", callback_data="apanel_home", style=ButtonStyle.PRIMARY),
+        ])
+        return InlineKeyboardMarkup(buttons)
+
+    @staticmethod
+    def admin_pending_menu(back_cb: str = "apanel_home"):
+        return InlineKeyboardMarkup([[
+            InlineKeyboardButton("❌ বাতিল", callback_data="apanel_cancel", style=ButtonStyle.DANGER),
+            InlineKeyboardButton("⬅️ ফিরে যাও", callback_data=back_cb, style=ButtonStyle.PRIMARY),
+        ]])
+
+    @staticmethod
+    def admin_manage_menu(admins: list):
+        buttons = [
+            [InlineKeyboardButton("➕ নতুন অ্যাডমিন এড", callback_data="apanel_admin_add", style=ButtonStyle.SUCCESS)],
+        ]
+        for admin in admins:
+            name = admin.get("user_name") or str(admin.get("user_id"))
+            if len(name) > 22:
+                name = name[:20] + "..."
+            buttons.append([
+                InlineKeyboardButton(
+                    f"🗑️ {name} ({admin.get('user_id')})",
+                    callback_data=f"apanel_admin_del_{admin.get('user_id')}",
+                    style=ButtonStyle.DANGER,
+                ),
+            ])
+        buttons.append([
+            InlineKeyboardButton("⬅️ প্যানেলে ফিরে যাও", callback_data="apanel_home", style=ButtonStyle.PRIMARY),
+        ])
+        return InlineKeyboardMarkup(buttons)
+
+    @staticmethod
+    def admin_support_menu():
+        return InlineKeyboardMarkup([
+            [InlineKeyboardButton("♻️ ডিফল্ট লিংক রিসেট", callback_data="apanel_support_reset", style=ButtonStyle.DANGER)],
+            [
+                InlineKeyboardButton("❌ বাতিল", callback_data="apanel_cancel", style=ButtonStyle.DANGER),
+                InlineKeyboardButton("⬅️ প্যানেল", callback_data="apanel_home", style=ButtonStyle.PRIMARY),
+            ],
+        ])
+
+    @staticmethod
+    def admin_restart_menu():
+        return InlineKeyboardMarkup([[
+            InlineKeyboardButton("✅ হ্যাঁ, রিস্টার্ট করো", callback_data="apanel_restart_yes", style=ButtonStyle.DANGER),
+            InlineKeyboardButton("❌ না", callback_data="apanel_home", style=ButtonStyle.PRIMARY),
+        ]])
+
+    @staticmethod
+    def admin_logs_menu():
+        return InlineKeyboardMarkup([
+            [
+                InlineKeyboardButton("📄 লগ ডিসপ্লে", callback_data="apanel_log_display", style=ButtonStyle.PRIMARY),
+                InlineKeyboardButton("🧹 লগ ক্লিয়ার", callback_data="apanel_log_clearfile", style=ButtonStyle.DANGER),
+            ],
+            [InlineKeyboardButton("⬅️ প্যানেলে ফিরে যাও", callback_data="apanel_home", style=ButtonStyle.PRIMARY)],
+        ])
+
+    @staticmethod
+    def admin_back_menu(back_cb: str = "apanel_home"):
+        return InlineKeyboardMarkup([[
+            InlineKeyboardButton("⬅️ প্যানেলে ফিরে যাও", callback_data=back_cb, style=ButtonStyle.PRIMARY),
+        ]])
 
     @staticmethod
     def help_back_button():

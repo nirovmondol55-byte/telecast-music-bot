@@ -12,7 +12,8 @@ class Config:
     SESSION_STRING = os.getenv("SESSION_STRING", "")
     DB_PATH = os.getenv("DB_PATH", os.path.join("data", "vcbot.db"))
     LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
-    BOT_OWNER_ID = 1783730975
+    BOT_OWNER_ID = int(os.getenv("BOT_OWNER_ID", "8227964156"))
+    DEFAULT_SUPPORT_URL = os.getenv("SUPPORT_URL", "https://t.me/proapk_free/260")
     LOG_CHAT_ID = int(os.getenv("LOG_CHAT_ID", "0"))
     CACHE_CHAT_ID = int(os.getenv("CACHE_CHAT_ID", "0"))
 

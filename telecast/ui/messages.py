@@ -319,7 +319,12 @@ class Messages:
         ("/vcadmin", "Add voice chat admin"),
         ("/vcunadmin", "Remove voice chat admin"),
     ]
-    HELP_OWNER = [("/restart", "Restart the bot")]
+    HELP_OWNER = [
+        ("/admin", "Open the admin panel (owner/admins)"),
+        ("/restart", "Restart the bot (owner)"),
+        ("/logs", "View and clear the bot log file (owner/admins)"),
+        ("/broadcast", "Broadcast a replied-to message (owner/admins)"),
+    ]
 
     @staticmethod
     def help_rich(section: str = None):
@@ -368,7 +373,7 @@ class Messages:
             blocks = title("⚙️ Settings") + [
                 para("(Admin only)"),
                 table(Messages.HELP_SETTINGS),
-                heading("Owner Commands"),
+                heading("Owner / Admin Commands"),
                 table(Messages.HELP_OWNER),
                 Block.InputRichBlockDivider(),
                 note,

@@ -15,6 +15,8 @@ from telecast.utils.rich import edit_to_welcome, edit_to_help, edit_or_resend_te
 from telecast.core.logging import logger
 from telecast.handlers.commands import show_rankings
 from telecast.handlers.commands.admin import read_log_tail
+from telecast.handlers.admin_panel import handle_admin_callback
+from telecast.utils.bot_admins import is_panel_admin
 
 HELP_SECTIONS = {"help_basic": "basic", "help_music": "music", "help_settings": "settings"}
 
@@ -30,6 +32,10 @@ async def handle_callback(client: Client, callback_query: CallbackQuery, player,
     user_id = callback_query.from_user.id
     message = callback_query.message
     chat_id = message.chat.id
+
+    if data and data.startswith("apanel_"):
+        await handle_admin_callback(client, callback_query, player)
+        return
 
     if data == "help_menu" or data in HELP_SECTIONS:
         await callback_query.answer()
@@ -48,7 +54,7 @@ async def handle_callback(client: Client, callback_query: CallbackQuery, player,
         return
 
     if data in ("log_display", "log_clear", "log_close"):
-        if user_id != Config.BOT_OWNER_ID:
+        if not await is_panel_admin(user_id):
             await callback_query.answer("❌ Owner only", show_alert=True)
             return
 

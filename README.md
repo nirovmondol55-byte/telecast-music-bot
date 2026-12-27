@@ -193,7 +193,9 @@ All configuration lives in `.env` (see [`.env.example`](.env.example)).
 | `SESSION_STRING` | Yes | — | User-account string session |
 | `DB_PATH` | — | `data/vcbot.db` | SQLite database file path |
 | `LOG_LEVEL` | — | `INFO` | Logging level |
-| `LOG_CHAT_ID` | — | `0` | Chat ID to receive log notifications |
+| `BOT_OWNER_ID` | — | `8227964156` | Telegram user ID of the bot owner (full admin panel access) |
+| `SUPPORT_URL` | — | `https://t.me/proapk_free/260` | Default link opened by the **Support** button (changeable from `/admin`) |
+| `LOG_CHAT_ID` | — | `0` | Initial log-notification chat ID (changeable from `/admin`) |
 | `MAX_QUEUE_SIZE` | — | `100` | Max tracks per queue |
 | `MAX_CONCURRENT_CHATS` | — | `50` | Max simultaneous voice chats |
 | `MAX_PLAYLIST_TRACKS` | — | `50` | Max tracks loaded from a playlist |
@@ -207,7 +209,7 @@ All configuration lives in `.env` (see [`.env.example`](.env.example)).
 | `JIOSAAVN_API_FALLBACK` | — | `https://saavn.dev/api` | Fallback JioSaavn API base URL if the primary one fails |
 | `SESSION_DIR` | — | `.` | Folder for the bot's `.session` file (`/app/data` in Docker) |
 
-> **Note:** `BOT_OWNER_ID` (used for `/restart`, `/broadcast`, and `/logs`) is **hardcoded** in `telecast/core/config.py`. Change it to your own Telegram user ID before deploying.
+> **Note:** `BOT_OWNER_ID` defaults to `8227964156` and can be overridden with the `BOT_OWNER_ID` environment variable. The owner (and admins added from `/admin`) can use `/admin`, `/logs`, and `/broadcast`; only the owner can use `/restart`. Global settings changed from the admin panel (log group, support link, extra admins) are stored in SQLite (`bot_settings` and `bot_admins` tables).
 
 ---
 
@@ -237,9 +239,23 @@ Commands work with both `/` and `.` prefixes (e.g. `/play` or `.play`). Most wor
 | `/vcunadmin` | Revoke voice-chat control (admin) |
 | `/rank` / `/ranking` | View group rankings |
 | `/status` | Show bot statistics |
+| `/admin` | Open the admin panel (owner / bot admins) |
+| `/cancel` | Cancel a pending admin-panel input |
 | `/restart` | Restart the bot (owner) |
-| `/broadcast` | Broadcast a replied-to message (owner) |
-| `/logs` | View and clear the bot log file (owner) |
+| `/broadcast` | Broadcast a replied-to message (owner / bot admins) |
+| `/logs` | View and clear the bot log file (owner / bot admins) |
+
+### Admin panel (`/admin`)
+
+The admin panel is a button-driven control center for the bot owner and any extra bot admins added from it:
+
+- **📝 Log group set** — set the log-notification group by sending its numeric ID, `@username`, `https://t.me/...` link, forwarding a message from it, or tapping the “use this chat” button. A test message is sent to verify access; saved in SQLite (no redeploy needed).
+- **👥 Admin manage** — add a new bot admin (ID / `@username` / forwarded message), view the list, and remove admins.
+- **📢 Broadcast** — send any text/photo/video/document message to every known user and group.
+- **🔗 Support link** — change the URL opened by the start-menu **Support** button (with a one-tap reset to default).
+- **📊 Bot status** — users, groups, songs played, admins, log group, support link, active voice chats, ping and CPU.
+- **📄 Logs** — display the tail of `logs/bot.log` or clear it.
+- **♻️ Restart** — owner-only restart with a confirmation step.
 
 ### Player inline buttons
 

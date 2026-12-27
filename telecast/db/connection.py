@@ -88,6 +88,17 @@ CREATE TABLE IF NOT EXISTS audio_cache (
     size INTEGER DEFAULT 0,
     cached_at TEXT
 );
+
+CREATE TABLE IF NOT EXISTS bot_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT
+);
+
+CREATE TABLE IF NOT EXISTS bot_admins (
+    user_id INTEGER PRIMARY KEY,
+    user_name TEXT,
+    added_at TEXT
+);
 """
 
 

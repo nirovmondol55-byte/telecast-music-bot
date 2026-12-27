@@ -8,6 +8,8 @@ from .vc_admins import VCAdminsMixin
 from .broadcast import BroadcastMixin
 from .history import HistoryMixin
 from .audio_cache import AudioCacheMixin
+from .bot_settings import BotSettingsMixin
+from .bot_admins import BotAdminsMixin
 
 
 class Database(
@@ -19,6 +21,8 @@ class Database(
     BroadcastMixin,
     HistoryMixin,
     AudioCacheMixin,
+    BotSettingsMixin,
+    BotAdminsMixin,
 ):
     pass
 

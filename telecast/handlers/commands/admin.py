@@ -12,6 +12,7 @@ from telecast.core.logging import logger
 from telecast.ui.keyboards import keyboards
 from telecast.ui.messages import messages
 from telecast.utils.rich import reply_welcome, reply_help
+from telecast.utils.bot_admins import is_owner, is_panel_admin
 
 
 async def start_command(client: Client, message: Message):
@@ -51,8 +52,8 @@ async def logs_command(client: Client, message: Message):
     if not message.from_user:
         return
 
-    if message.from_user.id != Config.BOT_OWNER_ID:
-        await message.reply_text("❌ **Only the bot owner can view the logs.**")
+    if not await is_panel_admin(message.from_user.id):
+        await message.reply_text("❌ **Only the bot owner and admins can view the logs.**")
         return
 
     log_path = os.path.join(Config.LOGS_DIR, "bot.log")
@@ -71,7 +72,7 @@ async def restart_command(client: Client, message: Message):
     if not message.from_user:
         return
 
-    if message.from_user.id != Config.BOT_OWNER_ID:
+    if not is_owner(message.from_user.id):
         await message.reply_text("❌ **Only the bot owner can restart the bot.**")
         return
 

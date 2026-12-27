@@ -169,12 +169,15 @@ audio_share = AudioShare()
 
 async def log_download(client: Client, user, chat, track: Dict, video_id: str, source: str):
     """Post a text entry for a download to the log chat (audio itself only ever goes to the cache chat)."""
-    if not Config.LOG_CHAT_ID:
+    from telecast.utils.monitor import monitor_logger
+
+    log_chat_id = monitor_logger.log_chat_id
+    if not log_chat_id:
         return
     try:
         name = user.first_name or "Unknown"
         await client.send_message(
-            Config.LOG_CHAT_ID,
+            log_chat_id,
             f"📥 Music Download\n\n"
             f"Track: {track.get('title', 'Unknown')}\n"
             f"Video ID: {video_id}\n"

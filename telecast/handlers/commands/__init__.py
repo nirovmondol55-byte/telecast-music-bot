@@ -17,6 +17,7 @@ from .queue import clearplaylist_command, playlist_command
 from .settings import settings_command, vcadmin_command, vcunadmin_command
 from .rankings import rank_command, ranking_command, show_rankings
 from .admin import start_command, help_command, restart_command, status_command, logs_command
+from telecast.handlers.admin_panel import admin_command, cancel_command
 
 
 def register_commands(app: Client, player):
@@ -81,3 +82,5 @@ def register_commands(app: Client, player):
     app.on_message(command_filter("status", prefixes))(status_wrapper)
     app.on_message(command_filter("rank", prefixes))(rank_command)
     app.on_message(command_filter("ranking", prefixes))(ranking_command)
+    app.on_message(command_filter("admin", prefixes))(admin_command)
+    app.on_message(command_filter("cancel", prefixes))(cancel_command)
